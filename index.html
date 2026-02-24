@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My AI Girlfriend 💕</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      background: #0f0f0f;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+    }
+
+    #chatbox {
+      height: 400px;
+      overflow-y: auto;
+      border: 1px solid #333;
+      padding: 15px;
+      border-radius: 10px;
+      background: #1a1a1a;
+    }
+
+    .user-message {
+      text-align: right;
+      margin-bottom: 10px;
+      color: #4fc3f7;
+    }
+
+    .assistant-message {
+      text-align: left;
+      margin-bottom: 10px;
+      color: #ff4da6;
+    }
+
+    .input-area {
+      display: flex;
+      margin-top: 15px;
+    }
+
+    #user-input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 20px;
+      border: none;
+      outline: none;
+    }
+
+    #send-btn {
+      padding: 10px 20px;
+      margin-left: 10px;
+      border-radius: 20px;
+      border: none;
+      background: hotpink;
+      color: white;
+      cursor: pointer;
+    }
+
+    #send-btn:hover {
+      background: deeppink;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>My AI Girlfriend 💕</h2>
+
+  <div id="chatbox">
+    <div class="assistant-message">
+      Hey you 😌 finally texted me huh?
+    </div>
+  </div>
+
+  <div class="input-area">
+    <input id="user-input" type="text" placeholder="Type your message...">
+    <button id="send-btn">Send</button>
+  </div>
+</div>
+
+<script>
+async function sendMessage() {
+  const input = document.getElementById("user-input");
+  const message = input.value.trim();
+  if (!message) return;
+
+  const chatbox = document.getElementById("chatbox");
+
+  // Show user message
+  chatbox.innerHTML += `<div class="user-message">${message}</div>`;
+  input.value = "";
+
+  // Typing indicator
+  chatbox.innerHTML += `<div class="assistant-message" id="typing">Typing...</div>`;
+  chatbox.scrollTop = chatbox.scrollHeight;
+
+  try {
+    const response = await fetch("http://127.0.0.1:8000/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: message })
+    });
+
+    const data = await response.json();
+
+    // Remove typing
+    document.getElementById("typing").remove();
+
+    // Show AI reply
+    chatbox.innerHTML += `<div class="assistant-message">${data.reply}</div>`;
+    chatbox.scrollTop = chatbox.scrollHeight;
+
+  } catch (error) {
+    document.getElementById("typing").remove();
+    chatbox.innerHTML += `<div class="assistant-message">Server error 😭</div>`;
+  }
+}
+
+// Button click
+document.getElementById("send-btn").addEventListener("click", sendMessage);
+
+// Enter key
+document.getElementById("user-input").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") {
+    sendMessage();
+  }
+});
+</script>
+
+</body>
+</html>
